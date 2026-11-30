@@ -1,0 +1,16 @@
+# Xcode / SwiftPM state
+.swiftpm/
+*.xcuserstate
+xcuserdata/
+.build/
+build/
+DerivedData/
+*.log
+
+# CI-generated wrapper project (regenerated on every run)
+ci/SyrebrumCI.xcodeproj/
+ci/Info.plist
+
+# OS
+.DS_Store
+Thumbs.db
