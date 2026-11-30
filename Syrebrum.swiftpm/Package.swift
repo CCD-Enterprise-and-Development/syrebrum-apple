@@ -15,10 +15,9 @@ let package = Package(
             name: "Syrebrum",
             targets: ["AppModule"],
             bundleIdentifier: "com.chefcoindevelopers.syrebrum",
-            teamIdentifier: "",
             displayVersion: "1.0",
             bundleVersion: "1",
-            appIcon: .placeholder(icon: .bolt),
+            appIcon: .placeholder(icon: .lightningBolt),
             accentColor: .presetColor(.teal),
             supportedDeviceFamilies: [
                 .pad,
