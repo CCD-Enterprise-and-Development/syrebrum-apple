@@ -1,0 +1,5 @@
+# Keep LF everywhere; Swift Playgrounds and macOS CI both expect LF.
+* text=auto eol=lf
+*.swift text eol=lf
+*.yml text eol=lf
+*.md text eol=lf
