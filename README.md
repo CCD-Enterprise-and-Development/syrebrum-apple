@@ -12,8 +12,7 @@ All code is written and checked on the PC; the iPad only runs it.
 | `Syrebrum.swiftpm/SyrebrumApp.swift` | App entry point. |
 | `Syrebrum.swiftpm/ContentView.swift` | Main screen: task input, result, local history. |
 | `Syrebrum.swiftpm/HistoryItem.swift` | Saved task record. |
-| `ci/project.yml` | XcodeGen spec used only by CI to compile the same sources with `xcodebuild`. |
-| `.github/workflows/ios-build.yml` | GitHub Actions: builds for the iPad simulator on every push. |
+| `.github/workflows/ios-build.yml` | GitHub Actions: compiles `Syrebrum.swiftpm` with xcodebuild for the iPad simulator on every push. |
 
 ## Workflow
 
@@ -26,4 +25,4 @@ All code is written and checked on the PC; the iPad only runs it.
 
 - Minimum iPadOS 17.
 - The placeholder app icon is fine for running on the iPad. App Store submission needs a real icon asset.
-- `.swiftpm/` state folders and CI-generated Xcode projects are ignored by git.
+- `.swiftpm/` state folders and build output are ignored by git.

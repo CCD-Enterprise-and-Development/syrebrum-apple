@@ -1,8 +1,8 @@
 name: iPad build check
 
-# Every push gets compiled on a real Mac so that only code that builds
-# reaches the iPad. The "swiftpm-direct" job is informational: it tells us
-# whether xcodebuild can build the Playgrounds package without a wrapper.
+# Every push is compiled on a real Mac with Xcode so that only code that
+# builds reaches the iPad. xcodebuild builds the Swift Playgrounds package
+# (Syrebrum.swiftpm) directly; no wrapper project is needed.
 
 on:
   push:
@@ -11,7 +11,7 @@ on:
 
 jobs:
   build:
-    name: Build for iPad simulator (XcodeGen wrapper)
+    name: Build Syrebrum.swiftpm for iPad simulator
     runs-on: macos-15
     timeout-minutes: 30
     steps:
@@ -20,22 +20,24 @@ jobs:
       - name: Show Xcode
         run: xcodebuild -version
 
-      - name: Install XcodeGen
-        run: brew install xcodegen
-
-      - name: Generate CI Xcode project
-        run: xcodegen generate --spec ci/project.yml --project ci
-
       - name: Build
+        working-directory: Syrebrum.swiftpm
         run: |
           set -o pipefail
           xcodebuild \
-            -project ci/SyrebrumCI.xcodeproj \
             -scheme Syrebrum \
             -destination 'generic/platform=iOS Simulator' \
-            -derivedDataPath build/DerivedData \
+            -derivedDataPath ../build/DerivedData \
             CODE_SIGNING_ALLOWED=NO \
-            build 2>&1 | tee build.log
+            build 2>&1 | tee ../build.log
+
+      - name: Guard against an empty build
+        # A green run must have actually compiled our Swift sources.
+        run: |
+          grep -q '\*\* BUILD SUCCEEDED \*\*' build.log
+          compiled=$(grep -c 'SwiftCompile normal .* Compiling' build.log || true)
+          echo "Swift files compiled: $compiled"
+          test "$compiled" -gt 0
 
       - name: Upload build log
         if: always()
@@ -43,30 +45,3 @@ jobs:
         with:
           name: build-log
           path: build.log
-
-  swiftpm-direct:
-    name: Direct .swiftpm build (informational)
-    runs-on: macos-15
-    timeout-minutes: 20
-    continue-on-error: true
-    steps:
-      - uses: actions/checkout@v4
-      - name: Build package directly
-        working-directory: Syrebrum.swiftpm
-        run: |
-          set -o pipefail
-          xcodebuild -list 2>&1 | tee ../direct-list.log || true
-          xcodebuild \
-            -scheme Syrebrum \
-            -destination 'generic/platform=iOS Simulator' \
-            -derivedDataPath ../build/DerivedDataDirect \
-            CODE_SIGNING_ALLOWED=NO \
-            build 2>&1 | tee ../direct-build.log
-      - name: Upload direct build logs
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: direct-build-logs
-          path: |
-            direct-list.log
-            direct-build.log
