@@ -28,13 +28,22 @@ let package = Package(
                 .landscapeRight,
                 .landscapeLeft,
                 .portraitUpsideDown(.when(deviceFamilies: [.pad]))
-            ]
+            ],
+            capabilities: [
+                // The paired computer is reached by its LAN address; iPadOS asks
+                // the owner once before the app may talk on the local network.
+                .localNetwork(purposeString: "Syrebrum talks to your own computer on your Wi-Fi."),
+                .outgoingNetworkConnections()
+            ],
+            // Allows plain http to the computer on the local network (ATS).
+            additionalInfoPlistContentFilePath: "Info.plist"
         )
     ],
     targets: [
         .executableTarget(
             name: "AppModule",
-            path: "."
+            path: ".",
+            exclude: ["Info.plist"]
         )
     ]
 )

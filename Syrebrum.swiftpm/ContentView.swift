@@ -1,9 +1,13 @@
 import SwiftUI
 
+@MainActor
 struct ContentView: View {
+    @StateObject private var connection = ServerConnection()
     @State private var taskText: String = ""
     @State private var resultText: String = ""
     @State private var history: [HistoryItem] = []
+    @State private var isSending: Bool = false
+    @State private var showSettings: Bool = false
     @AppStorage("syrebrum_task_history_json") private var historyJSON: String = ""
 
     /// Syrebrum-style teal accent.
@@ -14,7 +18,7 @@ struct ContentView: View {
     }
 
     private var isRunDisabled: Bool {
-        trimmedTask.isEmpty
+        trimmedTask.isEmpty || isSending
     }
 
     var body: some View {
@@ -32,13 +36,21 @@ struct ContentView: View {
             .navigationTitle("Syrebrum")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
+                ToolbarItemGroup(placement: .topBarTrailing) {
                     if !history.isEmpty {
                         Button("Clear History", role: .destructive) {
                             clearHistory()
                         }
                     }
+                    Button {
+                        showSettings = true
+                    } label: {
+                        Label("Settings", systemImage: "gearshape")
+                    }
                 }
+            }
+            .sheet(isPresented: $showSettings) {
+                SettingsView(connection: connection)
             }
             .onAppear {
                 loadHistory()
@@ -51,11 +63,17 @@ struct ContentView: View {
 
     private var headerCard: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text("Syrebrum Demo")
+            Text("Syrebrum")
                 .font(.title2.bold())
-            Text("Offline task runner simulation with local history.")
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
+            if let server = connection.server {
+                Label("Paired with \(server.displayName)", systemImage: "checkmark.circle.fill")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            } else {
+                Text("Not paired with a computer yet. Open Settings and paste the pairing link, or run the offline demo.")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(16)
@@ -81,15 +99,39 @@ struct ContentView: View {
                 .textFieldStyle(.roundedBorder)
                 .lineLimit(2...6)
                 .textInputAutocapitalization(.sentences)
+                .disabled(isSending)
 
             HStack(spacing: 10) {
+                if connection.isPaired {
+                    Button {
+                        sendToSyrebrum()
+                    } label: {
+                        HStack(spacing: 8) {
+                            if isSending {
+                                ProgressView()
+                            }
+                            Label(isSending ? "Waiting for Syrebrum" : "Send to Syrebrum", systemImage: "paperplane.fill")
+                        }
+                        .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .disabled(isRunDisabled)
+                } else {
+                    Button {
+                        showSettings = true
+                    } label: {
+                        Label("Pair with computer", systemImage: "link")
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.borderedProminent)
+                }
+
                 Button {
                     runDemoTask()
                 } label: {
-                    Label("Run demo task", systemImage: "play.fill")
-                        .frame(maxWidth: .infinity)
+                    Label("Demo", systemImage: "play.fill")
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.bordered)
                 .disabled(isRunDisabled)
 
                 Button(role: .destructive) {
@@ -98,7 +140,7 @@ struct ContentView: View {
                     Label("Clear", systemImage: "xmark.circle")
                 }
                 .buttonStyle(.bordered)
-                .disabled(taskText.isEmpty && resultText.isEmpty)
+                .disabled((taskText.isEmpty && resultText.isEmpty) || isSending)
             }
         }
         .cardStyle()
@@ -120,7 +162,9 @@ struct ContentView: View {
 
             Group {
                 if resultText.isEmpty {
-                    Text("No result yet. Enter a task and tap \"Run demo task\".")
+                    Text(connection.isPaired
+                         ? "No result yet. Enter a task and tap \"Send to Syrebrum\"."
+                         : "No result yet. Enter a task and tap \"Demo\", or pair with your computer.")
                         .foregroundStyle(.secondary)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 } else {
@@ -148,7 +192,7 @@ struct ContentView: View {
             }
 
             if history.isEmpty {
-                Text("Completed demo tasks will be saved here on this device.")
+                Text("Completed tasks will be saved here on this device.")
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(12)
@@ -179,7 +223,7 @@ struct ContentView: View {
             Text(item.timestamp, format: .dateTime.month(.abbreviated).day().year())
                 .font(.caption2)
                 .foregroundStyle(.secondary)
-            Text("Simulated Result (Offline Demo): Completed")
+            Text(item.isFromServer ? "Answered by Syrebrum" : "Simulated Result (Offline Demo): Completed")
                 .font(.caption)
                 .foregroundStyle(accent)
         }
@@ -195,6 +239,26 @@ struct ContentView: View {
     }
 
     // MARK: - Actions
+
+    private func sendToSyrebrum() {
+        let task = trimmedTask
+        guard !task.isEmpty, !isSending else { return }
+        isSending = true
+        resultText = ""
+        Task {
+            do {
+                let reply = try await connection.send(task)
+                let text = reply.isEmpty ? "(Syrebrum sent an empty reply.)" : reply
+                resultText = text
+                let item = HistoryItem(task: task, result: text, source: HistoryItem.serverSource)
+                history.insert(item, at: 0)
+                saveHistory()
+            } catch {
+                resultText = "Could not get an answer from Syrebrum.\n\n\(error.localizedDescription)"
+            }
+            isSending = false
+        }
+    }
 
     private func runDemoTask() {
         let task = trimmedTask
@@ -213,7 +277,7 @@ struct ContentView: View {
 
         resultText = output
 
-        let item = HistoryItem(task: task, result: output)
+        let item = HistoryItem(task: task, result: output, source: HistoryItem.demoSource)
         history.insert(item, at: 0)
         saveHistory()
     }
@@ -247,7 +311,7 @@ struct ContentView: View {
             let data = try JSONEncoder().encode(history)
             historyJSON = String(decoding: data, as: UTF8.self)
         } catch {
-            // Demo mode: ignore persistence errors.
+            // Local history only: ignore persistence errors.
         }
     }
 }
