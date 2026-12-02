@@ -40,8 +40,46 @@ plain http on the trusted Wi-Fi, the access code as a Bearer token in the Author
 The address and code live in this iPad's Keychain only (never synced, never backed up off the device).
 Nothing in this repo names a real computer: the address is always typed by the owner.
 
+## App Store / TestFlight submission
+
+The `appstore.yml` workflow archives, signs and uploads to TestFlight.
+It runs on a manual trigger or when you push a tag like `v1.0.0`.
+
+### One-time GitHub secrets to add
+
+Go to **Settings → Secrets and variables → Actions → New repository secret**
+for each of these:
+
+| Secret | How to get it |
+|---|---|
+| `APPLE_DISTRIBUTION_CERT_BASE64` | On a Mac: Keychain Access → export your Apple Distribution cert as a `.p12`, then `base64 -i cert.p12 \| pbcopy` |
+| `APPLE_DISTRIBUTION_CERT_PASSWORD` | The password you set when exporting the `.p12` |
+| `APPLE_PROV_PROFILE_BASE64` | Download the App Store distribution provisioning profile from developer.apple.com, then `base64 -i profile.mobileprovision \| pbcopy` |
+| `ASC_API_KEY_ID` | App Store Connect → Users and Access → Integrations → App Store Connect API → Key ID |
+| `ASC_API_ISSUER_ID` | Same page → Issuer ID (UUID at the top) |
+| `ASC_API_KEY_BASE64` | Download the `.p8` key (one-time), then `base64 -i AuthKey_xxx.p8 \| pbcopy` |
+| `APPLE_TEAM_ID` | developer.apple.com → Account → Membership → Team ID (10 characters) |
+
+### Before first submission
+
+1. Register the bundle ID `com.chefcoindevelopers.syrebrum` at
+   developer.apple.com → Certificates, IDs & Profiles → Identifiers.
+2. Create an App Store distribution provisioning profile for that ID.
+3. Create the app in App Store Connect (name: **Syrebrum**, primary language,
+   bundle ID as above, SKU of your choice).
+
+### Release a new build
+
+```bash
+git tag v1.0.0
+git push origin v1.0.0
+```
+
+GitHub Actions will archive, sign and push to TestFlight automatically.
+Check App Store Connect → TestFlight for processing status (usually 5–10 min).
+
 ## Notes
 
 - Minimum iPadOS 17.
-- The placeholder app icon is fine for running on the iPad. App Store submission needs a real icon asset.
+- App icon: 1024×1024 PNG at `AppIcon.xcassets/AppIcon.appiconset/AppIcon.png`.
 - `.swiftpm/` state folders and build output are ignored by git.
