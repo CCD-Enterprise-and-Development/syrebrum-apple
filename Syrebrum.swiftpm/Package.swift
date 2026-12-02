@@ -17,7 +17,7 @@ let package = Package(
             bundleIdentifier: "com.chefcoindevelopers.syrebrum",
             displayVersion: "1.0",
             bundleVersion: "1",
-            appIcon: .placeholder(icon: .lightningBolt),
+            appIcon: .asset("AppIcon"),
             accentColor: .presetColor(.teal),
             supportedDeviceFamilies: [
                 .pad,
@@ -43,7 +43,7 @@ let package = Package(
         .executableTarget(
             name: "AppModule",
             path: ".",
-            exclude: ["Info.plist"]
+            exclude: ["Info.plist", "AppIcon.xcassets"]
         )
     ]
 )
