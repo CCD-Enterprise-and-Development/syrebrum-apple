@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy Policy – Syrebrum</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #0A0F1E;
+    color: #E8EAF0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.7;
+    padding: 2rem 1.25rem 4rem;
+  }
+  .wrap { max-width: 680px; margin: 0 auto; }
+  header { margin-bottom: 2.5rem; }
+  .logo {
+    display: inline-flex; align-items: center; gap: 0.6rem;
+    text-decoration: none; margin-bottom: 1.5rem;
+  }
+  .logo-mark {
+    width: 40px; height: 40px;
+    background: #20B2AA;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 1.1rem; color: #0A0F1E;
+  }
+  .logo-name { font-size: 1.1rem; font-weight: 700; color: #E8EAF0; }
+  h1 { font-size: 1.75rem; font-weight: 800; color: #fff; margin-bottom: 0.4rem; }
+  .meta { font-size: 0.875rem; color: #6B7490; }
+  .accent { color: #20B2AA; }
+  section { margin-top: 2rem; }
+  h2 {
+    font-size: 1rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.08em; color: #20B2AA; margin-bottom: 0.75rem;
+  }
+  p { color: #C8CADB; margin-bottom: 0.75rem; }
+  ul { color: #C8CADB; padding-left: 1.4rem; margin-bottom: 0.75rem; }
+  li { margin-bottom: 0.4rem; }
+  .pill {
+    display: inline-block;
+    background: rgba(32,178,170,0.12);
+    border: 1px solid rgba(32,178,170,0.3);
+    color: #20B2AA;
+    border-radius: 4px;
+    padding: 0.1em 0.5em;
+    font-size: 0.85em;
+    font-weight: 600;
+  }
+  .card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 12px;
+    padding: 1.25rem 1.5rem;
+    margin-top: 2rem;
+  }
+  .card h2 { margin-bottom: 0.5rem; }
+  a { color: #20B2AA; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  hr { border: none; border-top: 1px solid rgba(255,255,255,0.08); margin: 2rem 0; }
+  footer { margin-top: 3rem; font-size: 0.8rem; color: #6B7490; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="logo" href="/">
+      <div class="logo-mark">S</div>
+      <span class="logo-name">Syrebrum</span>
+    </a>
+    <h1>Privacy Policy</h1>
+    <p class="meta">Effective date: <span class="accent">December 2, 2026</span> &nbsp;·&nbsp; CCD Enterprises</p>
+  </header>
+
+  <section>
+    <h2>The short version</h2>
+    <p>Syrebrum for iPad talks only to <strong>your own computer</strong> on your own Wi-Fi. It collects
+    no personal data, sends nothing to any server we operate, and contains no advertising or tracking
+    of any kind.</p>
+  </section>
+
+  <section>
+    <h2>What the app does</h2>
+    <p>Syrebrum is a companion app for the Syrebrum AI assistant software running on a computer you
+    own (Windows, Mac, or Linux). When you send a task, the app connects directly to that computer
+    over your local Wi-Fi network and returns the reply. The connection never leaves your network
+    unless your own Syrebrum installation routes it elsewhere.</p>
+  </section>
+
+  <section>
+    <h2>Data stored on your device</h2>
+    <ul>
+      <li>
+        <strong>Pairing credentials</strong> — your computer's local network address and access code
+        are stored in <span class="pill">iOS Keychain</span> with the
+        <code>kSecAttrAccessibleWhenUnlockedThisDeviceOnly</code> flag. They are never synced to
+        iCloud, never included in an encrypted or unencrypted backup that leaves your device, and
+        never shared with any party.
+      </li>
+      <li>
+        <strong>Task history</strong> — a local log of tasks you have sent and the replies is stored
+        in <span class="pill">UserDefaults</span> on this device only. It is not transmitted
+        anywhere.
+      </li>
+      <li>
+        <strong>Chat session ID</strong> — a session identifier (a short string returned by your
+        computer) is stored in UserDefaults so that follow-up messages continue the same conversation.
+        It is local only.
+      </li>
+    </ul>
+    <p>None of the above data is accessible to CCD Enterprises or any third party.</p>
+  </section>
+
+  <section>
+    <h2>Network traffic</h2>
+    <p>The app makes exactly one kind of outbound connection: HTTP requests to the IP address you
+    paired with. All requests go to <em>your own computer</em> on <em>your own network</em>. The
+    app does not contact any CCD Enterprises server, analytics service, advertising network, or
+    any other remote endpoint.</p>
+  </section>
+
+  <section>
+    <h2>What we do not collect</h2>
+    <ul>
+      <li>No analytics or usage statistics</li>
+      <li>No crash reports sent to us (iOS may collect crash data separately per your iOS settings)</li>
+      <li>No advertising identifiers</li>
+      <li>No location data</li>
+      <li>No contacts, photos, camera, or microphone access</li>
+      <li>No personal information of any kind</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Third-party SDKs and services</h2>
+    <p>The app contains no third-party SDKs. It uses only Apple's own frameworks (SwiftUI, Foundation,
+    Security). There are no third-party analytics, crash-reporting, or advertising libraries embedded
+    in the app.</p>
+  </section>
+
+  <section>
+    <h2>Children</h2>
+    <p>The app is not directed at children under 13 and does not knowingly collect information from
+    children. Because it collects no information from anyone, it is safe for all ages in that
+    respect.</p>
+  </section>
+
+  <section>
+    <h2>Changes to this policy</h2>
+    <p>If we update this policy, the new version will be posted at this URL with a revised effective
+    date. We will not reduce your privacy protections without a prominent notice.</p>
+  </section>
+
+  <div class="card">
+    <h2>Contact</h2>
+    <p>Questions about this policy? Email us at
+    <a href="mailto:glschaefer09@gmail.com">glschaefer09@gmail.com</a>.</p>
+    <p style="margin-bottom:0">CCD Enterprises &nbsp;·&nbsp; <a href="/">syrebrum-ipad</a></p>
+  </div>
+
+  <footer>
+    <p>&copy; 2026 CCD Enterprises. All rights reserved.</p>
+    <p><a href="/">Home</a> &nbsp;·&nbsp; <a href="/privacy">Privacy Policy</a></p>
+  </footer>
+</div>
+</body>
+</html>
